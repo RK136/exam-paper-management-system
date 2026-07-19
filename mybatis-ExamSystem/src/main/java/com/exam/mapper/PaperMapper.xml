@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+            "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+    <mapper namespace="com.exam.mapper.PaperMapper">
+
+        <!-- 修正点1：表名从 paper → t_paper（匹配数据库实际表名） -->
+        <!-- 修正点2：字段名改为 t_paper 表的实际字段（title、total_score、time_limit 等） -->
+        <select id="selectAll" resultType="com.exam.entity.Paper">
+            SELECT
+            id,
+            title,
+            subject_id AS subjectId,  <!-- 补充科目ID字段 -->
+            total_score AS totalScore,
+            time_limit AS timeLimit,
+            status  <!-- 补充状态字段 -->
+            FROM t_paper;
+        </select>
+        <!-- PaperMapper.xml -->
+        <select id="selectById" parameterType="Integer" resultType="com.exam.entity.Paper">
+            SELECT id, title, subject_id AS subjectId, total_score AS totalScore,
+                   time_limit AS timeLimit, status
+            FROM t_paper
+            WHERE id = #{id}
+        </select>
+        <!-- 新增试卷 -->
+        <insert id="insert" parameterType="com.exam.entity.Paper" useGeneratedKeys="true" keyProperty="id">
+            INSERT INTO t_paper (title, subject_id, total_score, time_limit, status)
+            VALUES (#{title}, #{subjectId}, #{totalScore}, #{timeLimit}, #{status});
+        </insert>
+
+        <!-- update标签的id必须是“update”，与接口方法名一致 -->
+        <update id="update" parameterType="com.exam.entity.Paper">
+            UPDATE t_paper
+            SET title = #{title},
+                subject_id = #{subjectId},
+                total_score = #{totalScore},
+                time_limit = #{timeLimit},
+                status = #{status}
+            WHERE id = #{id}
+        </update>
+        <select id="selectBySubjectId" parameterType="Integer" resultType="com.exam.entity.Paper">
+            SELECT id, title, subject_id AS subjectId, total_score AS totalScore,
+                   time_limit AS timeLimit, status
+            FROM t_paper
+            WHERE subject_id = #{subjectId}
+        </select>
+    <delete id="deleteById" parameterType="Integer">
+        DELETE FROM t_paper WHERE id = #{id}
+    </delete>
+    </mapper>

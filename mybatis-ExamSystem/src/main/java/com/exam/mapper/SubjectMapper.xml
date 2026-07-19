@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.exam.mapper.SubjectMapper">
+
+    <!-- 查询所有科目 -->
+    <select id="selectAll" resultType="com.exam.entity.Subject">
+        SELECT id, name FROM subject; <!-- 确保数据库表字段与Subject实体类匹配 -->
+    </select>
+
+</mapper>

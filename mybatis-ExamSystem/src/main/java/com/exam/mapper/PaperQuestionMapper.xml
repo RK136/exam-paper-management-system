@@ -1,0 +1,49 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.exam.mapper.PaperQuestionMapper">
+    <!-- 1. 定义resultMap：映射PaperQuestion及其关联的Question -->
+    <resultMap id="PaperQuestionResultMap" type="com.exam.entity.PaperQuestion">
+        <!-- 映射PaperQuestion自身的字段 -->
+        <id column="id" property="id"/> <!-- 关联表自身的主键id -->
+        <result column="paper_id" property="paperId"/>
+        <result column="question_id" property="questionId"/>
+        <result column="sort" property="sort"/>
+
+        <!-- 映射关联的Question对象（辅助字段） -->
+        <association property="question" javaType="com.exam.entity.Question">
+            <id column="q_id" property="id"/> <!-- t_question的id，别名q_id避免与关联表id冲突 -->
+            <result column="subject_id" property="subjectId"/>
+            <result column="type" property="type"/>
+            <result column="content" property="content"/>
+            <result column="options" property="options"/>
+            <result column="answer" property="answer"/>
+            <result column="score" property="score"/>
+            <result column="difficulty" property="difficulty"/>
+        </association>
+    </resultMap>
+
+    <!-- 2. 批量插入关联关系（不变） -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO t_paper_question (paper_id, question_id, sort)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.paperId}, #{item.questionId}, #{item.sort})
+        </foreach>
+    </insert>
+
+    <!-- 3. 按试卷ID删除所有关联（不变） -->
+    <delete id="deleteByPaperId" parameterType="Integer">
+        DELETE FROM t_paper_question WHERE paper_id=#{paperId}
+    </delete>
+
+    <!-- 4. 按试卷ID查询关联的试题（使用resultMap映射关联对象） -->
+    <select id="selectByPaperId" parameterType="Integer" resultMap="PaperQuestionResultMap">
+        SELECT
+        pq.id, pq.paper_id, pq.question_id, pq.sort,
+        q.id AS q_id,  <!-- 别名q_id，避免与pq.id冲突 -->
+        q.subject_id, q.type, q.content, q.options, q.answer, q.score, q.difficulty
+        FROM t_paper_question pq
+        LEFT JOIN t_question q ON pq.question_id = q.id
+        WHERE pq.paper_id=#{paperId}
+        ORDER BY pq.sort ASC
+    </select>
+</mapper>

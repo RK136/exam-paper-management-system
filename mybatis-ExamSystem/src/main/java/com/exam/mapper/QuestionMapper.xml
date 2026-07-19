@@ -1,0 +1,64 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.exam.mapper.QuestionMapper">
+    <insert id="insert" parameterType="com.exam.entity.Question" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_question (subject_id, type, content, options, answer, score, difficulty)
+        VALUES (#{subjectId}, #{type}, #{content}, #{options}, #{answer}, #{score}, #{difficulty})
+    </insert>
+    <update id="update" parameterType="com.exam.entity.Question">
+        UPDATE t_question
+        SET subject_id=#{subjectId}, type=#{type}, content=#{content},
+            options=#{options}, answer=#{answer}, score=#{score}, difficulty=#{difficulty}
+        WHERE id=#{id}
+    </update>
+    <delete id="deleteById" parameterType="Integer">
+        DELETE FROM t_question WHERE id=#{id}
+    </delete>
+    <select id="selectById" parameterType="Integer" resultType="com.exam.entity.Question">
+        SELECT * FROM t_question WHERE id=#{id}
+    </select>
+    <select id="selectBySubjectId" parameterType="Integer" resultType="com.exam.entity.Question">
+        SELECT * FROM t_question WHERE subject_id=#{subjectId}
+    </select>
+    <select id="selectAll" resultType="com.exam.entity.Question">
+        SELECT * FROM t_question
+    </select>
+    <!-- QuestionMapper.xml 中批量插入试题的配置 -->
+    <insert id="insertBatch" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_question (subject_id, type, content, options, answer, score, difficulty)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.subjectId}, #{item.type}, #{item.content}, #{item.options}, #{item.answer}, #{item.score}, #{item.difficulty})
+        </foreach>
+    </insert>
+    <!-- 新增：按科目和难度查询试题 -->
+    <select id="findBySubjectIdAndDifficulty" resultType="com.exam.entity.Question">
+        SELECT * FROM t_question
+        WHERE subject_id = #{subjectId}
+          AND difficulty = #{difficulty}
+    </select>
+    <!-- 新增1：按科目和题型筛选试题 -->
+    <select id="selectBySubjectAndType" resultType="com.exam.entity.Question">
+        SELECT
+        id, subject_id AS subjectId, type, content,
+        options, answer, score, difficulty
+        FROM t_question
+        <where>
+            <!-- 动态条件：科目ID不为空则筛选，题型不为空则筛选 -->
+            <if test="subjectId != null">AND subject_id = #{subjectId}</if>
+            <if test="type != null">AND type = #{type}</if>
+        </where>
+        ORDER BY id DESC  <!-- 按ID倒序，最新的试题在前 -->
+    </select>
+
+    <!-- 新增2：批量按ID查询试题 -->
+    <select id="selectByIds" resultType="com.exam.entity.Question">
+        SELECT
+        id, subject_id AS subjectId, type, content,
+        options, answer, score, difficulty
+        FROM t_question
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}  <!-- 遍历ID列表，拼接成 (1,2,3) 格式 -->
+        </foreach>
+    </select>
+</mapper>
